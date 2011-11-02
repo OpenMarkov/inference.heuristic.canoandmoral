@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>org.openmarkov.heuristic.canoAndMoral</name>
+	<name>org.openmarkov.inference.heuristic.canoAndMoral</name>
 	<comment></comment>
 	<projects>
 	</projects>
