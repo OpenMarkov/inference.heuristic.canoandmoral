@@ -5,10 +5,10 @@
 	 
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>org.openmarkov</groupId>
-	<artifactId>org.openmarkov.heuristic.canoAndMoral</artifactId>
+	<artifactId>org.openmarkov.inference.heuristic.canoAndMoral</artifactId>
 	<version>0.0.1</version>
 	<name>Cano And Moral Heuristic</name>
-  	<url>http://openmarkov.org/heuristic/canoAndMoral</url>
+  	<url>http://openmarkov.org/inference/heuristic/canoAndMoral</url>
 	
 	<properties>
     	<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

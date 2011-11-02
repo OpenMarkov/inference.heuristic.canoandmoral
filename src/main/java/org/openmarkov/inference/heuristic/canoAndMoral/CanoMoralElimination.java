@@ -8,8 +8,10 @@ import java.util.HashSet;
 
 import javax.swing.event.UndoableEditEvent;
 
+import org.apache.log4j.Logger;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
+import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.graph.Node;
@@ -33,6 +35,8 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	
 	private ArrayList<ProbNode> nodesToEliminate;
 	
+	private Logger logger;
+	
     // Constructor
 	/** @param probNet <code>ProbNet</code>.
 	 * @param variablesToEliminate <code>ArrayList</code> of 
@@ -48,6 +52,8 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		for (Variable variable : variablesToEliminate) {
 			nodesToEliminate.add(markovNet.getProbNode(variable));
 		}
+		
+		logger = Logger.getLogger(CanoMoralElimination.class);
 	}
 	
 	// Methods
@@ -152,7 +158,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
         			try { // Adds an undirected link
             			new Link(node1, node2, false); 
         			} catch (Exception exception) {
-        				ExceptionsHandler.handleException(exception, null, true);
+        				logger.fatal(exception);
         			}
         		}
         	}        		
@@ -353,7 +359,6 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		return result;
 	}
 
-	@Override
 	public void undoEditHappened(PNUndoableEditEvent event) {
 		// TODO Auto-generated method stub
 		
