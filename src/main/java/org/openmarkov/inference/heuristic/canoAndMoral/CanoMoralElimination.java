@@ -18,7 +18,6 @@ import java.util.HashSet;
 import javax.swing.event.UndoableEditEvent;
 
 import org.apache.log4j.Logger;
-import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Graph;
@@ -77,7 +76,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	
 	/** It does nothing.
 	 * @param event <code>UndoableEditEvent</code>. */
-	public void undoableEditWillHappen(PNUndoableEditEvent event) {
+	public void undoableEditWillHappen(UndoableEditEvent event) {
 	}
 	
 	/** @param event (<code>UndoableEditEvent</code>) that contains the edit
@@ -368,7 +367,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		return result;
 	}
 
-	public void undoEditHappened(PNUndoableEditEvent event) {
+	public void undoEditHappened(UndoableEditEvent event) {
 		// TODO Auto-generated method stub
 		
 	}
