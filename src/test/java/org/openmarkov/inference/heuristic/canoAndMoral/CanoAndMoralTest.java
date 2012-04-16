@@ -35,7 +35,7 @@ public class CanoAndMoralTest {
 	public void setUp() throws Exception {
 		URL url = this.getClass().getClassLoader().getResource(testFile);
 		String fileNameWithPath = url.getFile();
-		probNet = PGMXReader.getUniqueInstance().loadProbNet(fileNameWithPath).getProbNet();
+		probNet = PGMXReader.getUniqueInstance().loadProbNet(fileNameWithPath);
 	}
 	
 	@Test
