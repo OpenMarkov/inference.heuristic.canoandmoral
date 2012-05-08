@@ -47,18 +47,20 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	
     // Constructor
 	/** @param probNet <code>ProbNet</code>.
-	 * @param variablesToEliminate <code>ArrayList</code> of 
+	 * @param setsOfVariablesToEliminate <code>ArrayList</code> of 
 	 *  <code>Variable</code> 
 	 * @throws NotEnoughMemoryException */
 	public CanoMoralElimination(ProbNet probNet, 
-			ArrayList<Variable> variablesToEliminate) 
+			ArrayList<ArrayList<Variable>> setsOfVariablesToEliminate) 
 			throws NotEnoughMemoryException {
-		super(probNet, variablesToEliminate);
+		super(probNet, setsOfVariablesToEliminate);
 		// Creates an undirected to be graph used for triangulation
 		markovNet= UtilMarkovNet.getMarkovNet(probNet);
 		nodesToEliminate = new ArrayList<ProbNode>();
-		for (Variable variable : variablesToEliminate) {
-			nodesToEliminate.add(markovNet.getProbNode(variable));
+		for (ArrayList<Variable> array : setsOfVariablesToEliminate) {
+			for (Variable variable : array) {
+				nodesToEliminate.add(markovNet.getProbNode(variable));
+			}
 		}
 		
 		logger = Logger.getLogger(CanoMoralElimination.class);

@@ -44,7 +44,9 @@ public class CanoAndMoralTest {
 
 		// Variables to eliminate = all the variables
 		ArrayList<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-		CanoMoralElimination heuristic = new CanoMoralElimination(probNet, variablesToEliminate);
+		ArrayList<ArrayList<Variable>> setsOfVariablesToEliminate = new ArrayList<ArrayList<Variable>>(1);
+		setsOfVariablesToEliminate.add(variablesToEliminate);
+		CanoMoralElimination heuristic = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
 		
 		HashSet<Variable> eliminatedVariables = new HashSet<Variable>();
 		
