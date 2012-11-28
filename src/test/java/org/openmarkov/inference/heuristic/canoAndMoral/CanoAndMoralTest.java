@@ -8,11 +8,16 @@
 */
 package org.openmarkov.inference.heuristic.canoAndMoral;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.fail;
 
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -43,8 +48,8 @@ public class CanoAndMoralTest {
 		assertNotNull(probNet);
 
 		// Variables to eliminate = all the variables
-		ArrayList<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-		ArrayList<ArrayList<Variable>> setsOfVariablesToEliminate = new ArrayList<ArrayList<Variable>>(1);
+		List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
+		List<List<Variable>> setsOfVariablesToEliminate = new ArrayList<>(1);
 		setsOfVariablesToEliminate.add(variablesToEliminate);
 		CanoMoralElimination heuristic = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
 		

@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 
 import javax.swing.event.UndoableEditEvent;
 
@@ -41,7 +42,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/** The <code>Graph</code> triangulated. */
 	private ProbNet markovNet;
 	
-	private ArrayList<ProbNode> nodesToEliminate;
+	private List<ProbNode> nodesToEliminate;
 	
 	private Logger logger;
 	
@@ -51,13 +52,13 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 *  <code>Variable</code> 
 	 * @throws NotEnoughMemoryException */
 	public CanoMoralElimination(ProbNet probNet, 
-			ArrayList<ArrayList<Variable>> setsOfVariablesToEliminate) 
+			List<List<Variable>> setsOfVariablesToEliminate) 
 			throws NotEnoughMemoryException {
 		super(probNet, setsOfVariablesToEliminate);
 		// Creates an undirected to be graph used for triangulation
 		markovNet= UtilMarkovNet.getMarkovNet(probNet);
 		nodesToEliminate = new ArrayList<ProbNode>();
-		for (ArrayList<Variable> array : setsOfVariablesToEliminate) {
+		for (List<Variable> array : setsOfVariablesToEliminate) {
 			for (Variable variable : array) {
 				nodesToEliminate.add(markovNet.getProbNode(variable));
 			}
@@ -71,7 +72,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * @return A triangulated undirected graph. <code>Graph</code>. 
 	 * @throws NotEnoughMemoryException */
 	public Graph getTriangulatedGraph() throws NotEnoughMemoryException {
-		ArrayList<ProbNode> deletionSequence = getDeletionSequence();
+		List<ProbNode> deletionSequence = getDeletionSequence();
 		triangulate(deletionSequence);
 		return markovNet.getGraph();
 	}
@@ -98,24 +99,24 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		}
 	}
 
-	/** Triangulate the graph given the deletion sequence 
-	 * @param deletionSequence <code>ArrayList</code> of <code>Node</code>s. */
-	public void triangulate(ArrayList<ProbNode> deletionSequence) {
-		// Creates an array of booleans for each node in the deletion sequence
-		ArrayList<ProbNode> nodeList = markovNet.getProbNodes();
-		int nodeListSize = nodeList.size();
-        HashMap<Integer,Node> eliminated = 
-            new HashMap<Integer,Node>(nodeListSize);
-
-		for (ProbNode toDelete : deletionSequence) {
-			// Collect the neighbors nodes to each node in the deletion sequence
-			ArrayList<Node> notDeletedNeighbors = 
-				collectNeighbors(eliminated, toDelete.getNode());
-			
-        	// Adds links between the collected filtered nodes
-			createClique(notDeletedNeighbors);
+    /**
+     * Triangulate the graph given the deletion sequence
+     * @param deletionSequence <code>ArrayList</code> of <code>Node</code>s.
+     */
+    public void triangulate (List<ProbNode> deletionSequence)
+    {
+        // Creates an array of booleans for each node in the deletion sequence
+        List<ProbNode> nodeList = markovNet.getProbNodes ();
+        int nodeListSize = nodeList.size ();
+        HashMap<Integer, Node> eliminated = new HashMap<Integer, Node> (nodeListSize);
+        for (ProbNode toDelete : deletionSequence)
+        {
+            // Collect the neighbors nodes to each node in the deletion sequence
+            List<Node> notDeletedNeighbors = collectNeighbors (eliminated, toDelete.getNode ());
+            // Adds links between the collected filtered nodes
+            createClique (notDeletedNeighbors);
         }
-	}
+    }
 	
 	@Override
 	/** @return Next <code>Variable</code> to delete. */
@@ -145,11 +146,11 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * @param nodeToDelete <code>Node</code>.
      * @return Not deleted neighbors (an <code>ArrayList</code> of 
      *  <code>node</code>s) */
-	public ArrayList<Node> collectNeighbors(HashMap<Integer, Node> eliminated, 
+	public List<Node> collectNeighbors(HashMap<Integer, Node> eliminated, 
 		    Node nodeToDelete) {
-    	ArrayList<Node> neighbors = nodeToDelete.getNeighbors();
+    	List<Node> neighbors = nodeToDelete.getNeighbors();
     	eliminated.put(nodeToDelete.hashCode(), nodeToDelete);//Delete this node
-    	ArrayList<Node> notDeletedNeighbors = new ArrayList<Node>();
+    	List<Node> notDeletedNeighbors = new ArrayList<Node>();
     	for (Node node:neighbors) { // Filter the collected nodes
     		if (!eliminated.containsValue(node)) {
     			notDeletedNeighbors.add(node);
@@ -177,16 +178,14 @@ public class CanoMoralElimination extends EliminationHeuristic {
 
 	/** @return An ordered list of nodes in an <code>ArrayList</code> 
 	 * @throws NotEnoughMemoryException */
-	private ArrayList<ProbNode> getDeletionSequence() 
+	private List<ProbNode> getDeletionSequence() 
 			throws NotEnoughMemoryException {
-	    ArrayList<ProbNode> nodesUndirected = markovNet.getProbNodes();
+	    List<ProbNode> nodesUndirected = markovNet.getProbNodes();
 	    int numNodes = nodesUndirected.size();
 	    int[] ordering = new int[numNodes];
-	    ArrayList<ProbNode> deletionSequence = 
-	    	new ArrayList<ProbNode>(numNodes);
+	    List<ProbNode> deletionSequence = new ArrayList<ProbNode>(numNodes);
 	    
-	    ArrayList<Variable> variablesUndirected = 
-	        new ArrayList<Variable>(numNodes);
+	    List<Variable> variablesUndirected = new ArrayList<Variable>(numNodes);
 	    for (ProbNode node : nodesUndirected) {
 	        variablesUndirected.add(node.getVariable());
 	    }
@@ -201,7 +200,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	            toDeleteNode.getVariable());
 	        
 	        // Create a clique with the siblings of this node
-	        ArrayList<Node> siblings = toDeleteNode.getNode().getSiblings();
+	        List<Node> siblings = toDeleteNode.getNode().getSiblings();
 	        createClique(siblings);
 	        
 	        // Eliminate the node and its links
@@ -231,8 +230,8 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * @param center. <code>ProbNode</code> */
 	private long sumCliqueSizes(ProbNode center) {
 		// Obtains the subgraph
-        ArrayList<Node> subgraph = center.getNode().getNeighbors();
-        ArrayList<HashSet<Node>> cliques;
+        List<Node> subgraph = center.getNode().getNeighbors();
+        List<HashSet<Node>> cliques;
         cliques = getSubgraphCliques(center.getNode(), subgraph);  
         long sum = 0;
         for (HashSet<Node> clique : cliques) {
@@ -247,10 +246,9 @@ public class CanoMoralElimination extends EliminationHeuristic {
      * @param subgraph The <code>center</code> neighbors
      * @return An <code>ArrayList</code> with the cliques in 
      *   <code>HashSet</code>s */
-    private ArrayList<HashSet<Node>> getSubgraphCliques(Node center,
-            ArrayList<Node> subgraph) {
-        ArrayList<HashSet<Node>> cliques = new ArrayList<HashSet<Node>>();
-        ArrayList<HashSet<Node>> newCliques;
+    private List<HashSet<Node>> getSubgraphCliques(Node center, List<Node> subgraph) {
+        List<HashSet<Node>> cliques = new ArrayList<HashSet<Node>>();
+        List<HashSet<Node>> newCliques;
         // First clique
         HashSet<Node> firstClique = new HashSet<Node>();
         firstClique.add(center);
