@@ -19,7 +19,6 @@ import java.util.List;
 import javax.swing.event.UndoableEditEvent;
 
 import org.apache.log4j.Logger;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
@@ -52,8 +51,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 *  <code>Variable</code> 
 	 * @throws NotEnoughMemoryException */
 	public CanoMoralElimination(ProbNet probNet, 
-			List<List<Variable>> setsOfVariablesToEliminate) 
-			throws NotEnoughMemoryException {
+			List<List<Variable>> setsOfVariablesToEliminate) {
 		super(probNet, setsOfVariablesToEliminate);
 		// Creates an undirected to be graph used for triangulation
 		markovNet= UtilMarkovNet.getMarkovNet(probNet);
@@ -71,7 +69,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/** Applies the algorithm
 	 * @return A triangulated undirected graph. <code>Graph</code>. 
 	 * @throws NotEnoughMemoryException */
-	public Graph getTriangulatedGraph() throws NotEnoughMemoryException {
+	public Graph getTriangulatedGraph() {
 		List<ProbNode> deletionSequence = getDeletionSequence();
 		triangulate(deletionSequence);
 		return markovNet.getGraph();
@@ -89,7 +87,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		if (variableToDelete != null) {
 			ProbNode nodeToDelete = markovNet.getProbNode(variableToDelete);
 			// Create a clique with the siblings of this node
-			ArrayList<Node> siblings = nodeToDelete.getNode().getSiblings();
+			List<Node> siblings = nodeToDelete.getNode().getSiblings();
 			createClique(siblings);
 
 			// Eliminate the node and its links
@@ -178,8 +176,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 
 	/** @return An ordered list of nodes in an <code>ArrayList</code> 
 	 * @throws NotEnoughMemoryException */
-	private List<ProbNode> getDeletionSequence() 
-			throws NotEnoughMemoryException {
+	private List<ProbNode> getDeletionSequence() {
 	    List<ProbNode> nodesUndirected = markovNet.getProbNodes();
 	    int numNodes = nodesUndirected.size();
 	    int[] ordering = new int[numNodes];
@@ -221,7 +218,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * @return The heuristic metric <i>S(i)</i>. <code>long</code>.
 	 * @param toDeleteNode. <code>ProbNode</code> */
 	private long createdCliqueSize(ProbNode toDeleteNode) {
-		ArrayList<Node> neighbors = toDeleteNode.getNode().getNeighbors();
+		List<Node> neighbors = toDeleteNode.getNode().getNeighbors();
 		return CanoMoralElimination.cliqueSize(neighbors);
 	}
 	

@@ -24,7 +24,6 @@ import org.junit.Test;
 import org.openmarkov.core.action.PNEdit;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.io.probmodel.PGMXReader;
@@ -44,7 +43,7 @@ public class CanoAndMoralTest {
 	}
 	
 	@Test
-	public final void testLoadProbNet() throws NotEnoughMemoryException {
+	public final void testLoadProbNet() {
 		assertNotNull(probNet);
 
 		// Variables to eliminate = all the variables
