@@ -14,7 +14,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+import java.util.Stack;
 
 import javax.swing.event.UndoableEditEvent;
 
@@ -219,20 +223,20 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * @param toDeleteNode. <code>ProbNode</code> */
 	private long createdCliqueSize(ProbNode toDeleteNode) {
 		List<Node> neighbors = toDeleteNode.getNode().getNeighbors();
-		return CanoMoralElimination.cliqueSize(neighbors);
+		return cliqueSize(neighbors);
 	}
 	
 	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
 	 *   subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
 	 * @param center. <code>ProbNode</code> */
-	private long sumCliqueSizes(ProbNode center) {
+	private long sumCliqueSizes(ProbNode centerProbNode) {
 		// Obtains the subgraph
-        List<Node> subgraph = center.getNode().getNeighbors();
+        List<Node> subgraph = centerProbNode.getNode().getNeighbors();
         List<HashSet<Node>> cliques;
-        cliques = getSubgraphCliques(center.getNode(), subgraph);  
+        cliques = getSubgraphCliques(centerProbNode.getNode(), subgraph);  
         long sum = 0;
         for (HashSet<Node> clique : cliques) {
-            sum += CanoMoralElimination.cliqueSize(clique);
+            sum += cliqueSize(clique);
         }
 		return sum;
 	}
@@ -351,19 +355,19 @@ public class CanoMoralElimination extends EliminationHeuristic {
         return cliques;
     }
 
-	/** @param collection is a generic <code>Collection</code> 
+	/** @param nodes is a generic <code>Collection</code> 
 	 * of <code>Node</code>s.
 	 * @return A <code>long</code> integer. Clique size = the product of the 
 	 * cardinalities of the variables stored in the nodes. */
-	public static long cliqueSize(Collection<Node> collection) {
+	public static long cliqueSize(Collection<Node> nodes) {
 		int result = 1;
-		for (Node node : collection) {
+		for (Node node : nodes) {
 			ProbNode probNode = (ProbNode)node.getObject();
 			result *= probNode.getVariable().getNumStates();
 		}
 		return result;
 	}
-
+	
 	public void undoEditHappened(UndoableEditEvent event) {
 		// TODO Auto-generated method stub
 		
@@ -373,4 +377,60 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		return nodesToEliminate.toString();
 	}
     
+	
+	
+	
+	
+	
+	
+	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
+	 *   subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
+	 * @param center. <code>ProbNode</code> */
+	private long sumCliqueSizes2(ProbNode centerProbNode) {
+		// Initialize
+		long sumCliqueSizes = 0;
+		HashMap<Variable, Set<Variable>> subGraph = getSubGraph(centerProbNode);
+		Stack<HashSet<Variable>> expandableCliques = 
+				getInitialExpandableCliques(centerProbNode.getVariable(), subGraph);
+		HashSet<HashSet<Variable>> maximalCliques = new HashSet<HashSet<Variable>>(); 
+		
+		while (!expandableCliques.isEmpty()) {
+			Set<Variable> clique = expandableCliques.pop();
+			// TODO move to method:
+			Set<Variable> notInCliqueVariables = new HashSet<Variable>(subGraph.keySet());
+			notInCliqueVariables.removeAll(clique);
+			for (Variable variable : notInCliqueVariables) {
+				boolean isNeighbourg = true;
+				for (Iterator<Variable> i = clique.iterator(); isNeighbourg && i.hasNext(); ) {
+					Variable cliqueVariable = i.next();
+//					isNeighbourg &= subGraph.get(cliqueVariable).contains(o) TODO Continue
+				}
+			}
+			// Get variables not in ... 
+		}
+		
+		// TODO finish
+		return sumCliqueSizes;
+	}
+
+	private HashMap<Variable, Set<Variable>> getSubGraph(ProbNode centerProbNode) {
+		HashMap<Variable, Set<Variable>> subGraph = new HashMap<Variable, Set<Variable>>();
+		// TODO
+		return null;
+	}
+
+	private Stack<HashSet<Variable>> getInitialExpandableCliques(Variable variable,
+			HashMap<Variable, Set<Variable>> subGraph) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+		
+		
+		
+		
+		
+
+
+
 }
