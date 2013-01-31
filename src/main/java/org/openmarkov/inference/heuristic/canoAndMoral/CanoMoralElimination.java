@@ -16,7 +16,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Queue;
 import java.util.Set;
 import java.util.Stack;
 
@@ -128,7 +127,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		double H6 = Double.MAX_VALUE, aux; 
 		for (ProbNode node : nodesToEliminate) {
 	        double createdCliqueSize = createdCliqueSize(node);
-	        double sumCliqueSizes = sumCliqueSizes(node);
+	        double sumCliqueSizes = sumCliqueSizes2(node);
 			aux = createdCliqueSize / sumCliqueSizes;
 			if (aux < H6) {
 				H6 = aux;
@@ -226,135 +225,6 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		return cliqueSize(neighbors);
 	}
 	
-	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
-	 *   subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
-	 * @param center. <code>ProbNode</code> */
-	private long sumCliqueSizes(ProbNode centerProbNode) {
-		// Obtains the subgraph
-        List<Node> subgraph = centerProbNode.getNode().getNeighbors();
-        List<HashSet<Node>> cliques;
-        cliques = getSubgraphCliques(centerProbNode.getNode(), subgraph);  
-        long sum = 0;
-        for (HashSet<Node> clique : cliques) {
-            sum += cliqueSize(clique);
-        }
-		return sum;
-	}
-	
-    /** A node (called center) and its neighbors constitute a subgraph. 
-     *   This method calculates the subgraph cliques.
-     * @param center
-     * @param subgraph The <code>center</code> neighbors
-     * @return An <code>ArrayList</code> with the cliques in 
-     *   <code>HashSet</code>s */
-    private List<HashSet<Node>> getSubgraphCliques(Node center, List<Node> subgraph) {
-        List<HashSet<Node>> cliques = new ArrayList<HashSet<Node>>();
-        List<HashSet<Node>> newCliques;
-        // First clique
-        HashSet<Node> firstClique = new HashSet<Node>();
-        firstClique.add(center);
-        cliques.add(firstClique);
-        
-        // For each node adds that node to each clique (if it is possible). 
-        // Otherwise creates a new clique with the intersection of the neighbors
-        // of that node with the clique
-        for (Node node : subgraph) {
-            newCliques = new ArrayList<HashSet<Node>>();
-            HashSet<Node> siblingsNode = 
-                new HashSet<Node>(node.getSiblings());
-            for (HashSet<Node> clique : cliques) {
-                if (siblingsNode.containsAll(clique)) {
-                    clique.add(node);
-                } else {
-                    HashSet<Node> newClique = new HashSet<Node>(clique);
-                    newClique.retainAll(siblingsNode);
-                    newClique.add(node);
-                    newCliques.add(newClique);
-                }
-            }
-            
-            // Elimination of redundant cliques
-            int numNewCliques = newCliques.size();
-            boolean[] eliminated = new boolean[numNewCliques];
-            for (int i = 0; i < numNewCliques; i++) {
-                eliminated[i] = false;
-            }
-            ArrayList<HashSet<Node>> toEliminate = 
-                new ArrayList<HashSet<Node>>();
-            for (int i = 0; i < numNewCliques - 1; i++) {
-                if (!eliminated[i]) {
-                    HashSet<Node> clique_i = newCliques.get(i);
-                    for (int j = i + 1; j < numNewCliques; j++) {
-                        if (!eliminated[j]) {
-                            HashSet<Node> clique_j = newCliques.get(j);
-                            if (clique_i.containsAll(clique_j)) {
-                                toEliminate.add(clique_j);
-                                eliminated[j] = true;
-                            } else {
-                                if (clique_j.containsAll(clique_i)) {
-                                    toEliminate.add(clique_i);
-                                    eliminated[i] = true;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            for (HashSet<Node> clique : toEliminate) {
-                newCliques.remove(clique);
-            }
-            
-            // Elimination of newCliques included in Cliques or viceversa
-            numNewCliques = newCliques.size();
-            int numCliques = cliques.size();
-            eliminated = new boolean[numCliques];
-            boolean[] eliminatedNew = new boolean[numNewCliques];
-            for (int i = 0; i < numCliques; i++) {
-                eliminated[i] = false;
-            }
-            for (int i = 0; i < numNewCliques; i++) {
-                eliminatedNew[i] = false;
-            }
-            toEliminate = new ArrayList<HashSet<Node>>();
-            ArrayList<HashSet<Node>> toEliminateNew = 
-                new ArrayList<HashSet<Node>>();
-            // Comparison between new and old cliques
-            for (int i = 0; i < numNewCliques; i++) {
-                if (!eliminatedNew[i]) {
-                    HashSet<Node> newClique = newCliques.get(i);
-                    for (int j = 0; j < numCliques; j++) {
-                        if (!eliminated[j]) {
-                            HashSet<Node> clique = cliques.get(j);
-                            if (newClique.containsAll(clique)) {
-                                eliminated[j] = true;
-                                toEliminate.add(clique);
-                            } else {
-                                if (clique.containsAll(newClique)) {
-                                    eliminatedNew[i] = true;
-                                    toEliminateNew.add(newClique);
-                                    j = numCliques;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            
-            // Eliminate redundant cliques
-            for (HashSet<Node> clique:toEliminate) {
-                cliques.remove(clique);
-            }
-            for (HashSet<Node> clique:toEliminateNew) {
-                newCliques.remove(clique);
-            }
-            
-            // Adds the new cliques to cliques collection
-            cliques.addAll(newCliques);
-        }
-        
-        return cliques;
-    }
-
 	/** @param nodes is a generic <code>Collection</code> 
 	 * of <code>Node</code>s.
 	 * @return A <code>long</code> integer. Clique size = the product of the 
@@ -369,19 +239,11 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 	
 	public void undoEditHappened(UndoableEditEvent event) {
-		// TODO Auto-generated method stub
-		
 	}
 	
 	public String toString() {
 		return nodesToEliminate.toString();
 	}
-    
-	
-	
-	
-	
-	
 	
 	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
 	 *   subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
@@ -395,42 +257,117 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		HashSet<HashSet<Variable>> maximalCliques = new HashSet<HashSet<Variable>>(); 
 		
 		while (!expandableCliques.isEmpty()) {
-			Set<Variable> clique = expandableCliques.pop();
-			// TODO move to method:
+			HashSet<Variable> clique = expandableCliques.pop();
 			Set<Variable> notInCliqueVariables = new HashSet<Variable>(subGraph.keySet());
 			notInCliqueVariables.removeAll(clique);
-			for (Variable variable : notInCliqueVariables) {
-				boolean isNeighbourg = true;
-				for (Iterator<Variable> i = clique.iterator(); isNeighbourg && i.hasNext(); ) {
-					Variable cliqueVariable = i.next();
-//					isNeighbourg &= subGraph.get(cliqueVariable).contains(o) TODO Continue
+			boolean noMaximalClique = true;
+			for (Variable notInCliqueVariable : notInCliqueVariables) {
+				boolean isNeighbor = isNeighbor(notInCliqueVariable, clique, subGraph);
+				noMaximalClique &= !isNeighbor;
+				if (isNeighbor) {
+					HashSet<Variable> newClique = new HashSet<Variable>(clique);
+					newClique.add(notInCliqueVariable);
+					expandableCliques = addExpandableClique(expandableCliques, newClique);
 				}
 			}
-			// Get variables not in ... 
+			if (!noMaximalClique) {
+				maximalCliques.add(clique);
+			}
 		}
-		
-		// TODO finish
+
+		for (HashSet<Variable> clique : maximalCliques) {
+			sumCliqueSizes += cliqueVariablesSize(clique);
+		}
 		return sumCliqueSizes;
 	}
 
-	private HashMap<Variable, Set<Variable>> getSubGraph(ProbNode centerProbNode) {
-		HashMap<Variable, Set<Variable>> subGraph = new HashMap<Variable, Set<Variable>>();
-		// TODO
-		return null;
+	/** Add <code>newClique</code> to <code>expandableCliques</code>, 
+	 * removing from <code>expandableCliques</code> the cliques whose variables are included in <code>newClique</code>.
+	 * @param expandableCliques. <code>Stack<code> of <code>HashSet</code> of <code>Variable</code>
+	 * @param newClique. <code>HashSet</code> of <code>Variable</code> */
+	private Stack<HashSet<Variable>> addExpandableClique(Stack<HashSet<Variable>> expandableCliques,
+			HashSet<Variable> newClique) {
+		Stack<HashSet<Variable>> newExpandableCliques = new Stack<HashSet<Variable>>();
+		for (HashSet<Variable> clique : expandableCliques) {
+			if (!newClique.containsAll(clique)) {
+				newExpandableCliques.add(clique);
+			}
+		}
+		newExpandableCliques.add(newClique);
+		return newExpandableCliques;
 	}
 
+	/** Look if a variable is neighbor of all the nodes in the clique.
+	 * @param variable. <code>Variable</code>
+	 * @param clique. <code>HashSet</code> of <code>Variable</code>
+	 * @param subGraph. Contains the neighbors of each node. 
+	 * @return is neighbor. <code>boolean</code>.	 */
+	private boolean isNeighbor(Variable variable,
+			HashSet<Variable> clique, HashMap<Variable, Set<Variable>> subGraph) {
+		boolean isNeighborg = true;
+		for (Iterator<Variable> i = clique.iterator(); isNeighborg && i.hasNext(); ) {
+			Variable cliqueVariable = i.next();
+			isNeighborg &= subGraph.get(cliqueVariable).contains(variable);
+		}
+		return isNeighborg;
+	}
+
+	/** Create a structure that contains the neighborgs of each variable in a subgraph.
+	 * @param centerProbNode. <code>ProbNode</code>
+	 * @return <code>HashMap</code> with key = <code>Variable</code> 
+	 *  of <code>Set</code> of <code>Variable</code> */
+	private HashMap<Variable, Set<Variable>> getSubGraph(ProbNode centerProbNode) {
+		Node centerNode = centerProbNode.getNode();
+		Set<Node> subGraphNodes = new HashSet<Node>(centerNode.getNeighbors());
+		subGraphNodes.add(centerNode);
+		HashMap<Variable, Set<Variable>> subGraph = new HashMap<Variable, Set<Variable>>();
+		for (Node subGraphNode : subGraphNodes) {
+			// A intersection B = B - (B - A)
+			HashSet<Node> neighborsMinusSubGraphNeighbors = 
+					new HashSet<Node>(subGraphNode.getNeighbors());
+			neighborsMinusSubGraphNeighbors.removeAll(subGraphNodes);
+			HashSet<Node> intersectionNeighborsNodes = 
+					new HashSet<Node>(subGraphNode.getNeighbors());
+			intersectionNeighborsNodes.removeAll(neighborsMinusSubGraphNeighbors);
+			// Get variables from intersection
+			HashSet<Variable> intersectionVariableNeighbors = new HashSet<Variable>();
+			for (Node intersectionNeighborNode : intersectionNeighborsNodes) {
+				intersectionVariableNeighbors.add(
+						((ProbNode)intersectionNeighborNode.getObject()).getVariable());
+			}
+			Variable variable = ((ProbNode)subGraphNode.getObject()).getVariable();
+			subGraph.put(variable, intersectionVariableNeighbors);
+		}
+		return subGraph;
+	}
+
+	/** Each initial expandable clique have two variables: the center variable and each neighbor of that variable.
+	 * @param variable. <code>Variable</code>
+	 * @param subGraph
+	 * @return A collection (Stack) of cliques (Sets). <code>Stack<code> of <code>HashSet</code> of <code>Variable</code> */
 	private Stack<HashSet<Variable>> getInitialExpandableCliques(Variable variable,
 			HashMap<Variable, Set<Variable>> subGraph) {
-		// TODO Auto-generated method stub
-		return null;
+		Stack<HashSet<Variable>> expandableCliques = new Stack<HashSet<Variable>>();
+		Set<Variable> neighborsCenter = subGraph.get(variable);
+		for (Variable neighborVariable : neighborsCenter) {
+			HashSet<Variable> expandableClique = new HashSet<Variable>();
+			expandableClique.add(variable);
+			expandableClique.add(neighborVariable);
+			expandableCliques.add(expandableClique);
+		}
+		return expandableCliques;
 	}
 
-		
-		
-		
-		
-		
-
-
+	/**
+	 * @param clique. <code>Collection</code> of <code>Variable</code>s
+	 * @return <code>long</code> 
+	 */
+	private long cliqueVariablesSize(Collection<Variable> clique) {
+		long cliqueSize = 1;
+		for (Variable variable : clique) {
+			cliqueSize *= variable.getNumStates();
+		}
+		return cliqueSize;
+	}
 
 }
