@@ -57,7 +57,9 @@ public class CanoAndMoralTest {
 		// Ask the heuristic for the variables. All of them must be removed and only once.
 		Variable variable;
 		while ((variable = heuristic.getVariableToDelete()) != null) {
+		    assertNotNull(variable);
 			assertFalse(eliminatedVariables.contains(variable));
+			eliminatedVariables.add (variable);
 			PNEdit edit = new RemoveNodeEdit(probNet, variable);
 			PNUndoableEditEvent event = new PNUndoableEditEvent(this, edit, probNet);
 			try {
@@ -71,7 +73,7 @@ public class CanoAndMoralTest {
 				fail("Exception launched removing variable.");
 			}
 		}
-		assertEquals(variablesToEliminate.size(), variablesToEliminate.size());
+		assertEquals(variablesToEliminate.size(), eliminatedVariables.size());
 		assertNull(variable);
 	}
 
