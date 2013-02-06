@@ -19,31 +19,42 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.action.PNEdit;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
+import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.io.probmodel.PGMXReader;
 
 public class CanoAndMoralTest {
 
-	private String testFile = "optifox-tuning_v006f(PG).pgmx";
+	private String testFile1 = "asia.pgmx";
 	
-	private ProbNet probNet = null;
+	private String testFile2 = "optifox-tuning_v006f(PG).pgmx";
 	
-	@Before
-	/**  */
-	public void setUp() throws Exception {
-		URL url = this.getClass().getClassLoader().getResource(testFile);
-		String fileNameWithPath = url.getFile();
-		probNet = new PGMXReader().loadProbNet(fileNameWithPath).getProbNet();
-	}
+	private String testFile3 = "evaluationTest2.pgmx";
 	
 	@Test
-	public final void testLoadProbNet() {
+	public void testCanoYMoral() throws ParserException {
+		ProbNet probNet;
+
+		probNet = readProbNet(testFile1);
+		testProbNet(probNet);
+		
+		probNet = readProbNet(testFile2);
+		testProbNet(probNet);
+		
+		probNet = readProbNet(testFile3);
+		testProbNet(probNet);
+	}
+	
+	/**
+	 * @param probNet
+	 * @throws ParserException
+	 */
+	private void testProbNet(ProbNet probNet) throws ParserException {
 		assertNotNull(probNet);
 
 		// Variables to eliminate = all the variables
@@ -57,6 +68,7 @@ public class CanoAndMoralTest {
 		// Ask the heuristic for the variables. All of them must be removed and only once.
 		Variable variable;
 		while ((variable = heuristic.getVariableToDelete()) != null) {
+			System.out.print(variable + ", ");
 		    assertNotNull(variable);
 			assertFalse(eliminatedVariables.contains(variable));
 			eliminatedVariables.add (variable);
@@ -73,8 +85,20 @@ public class CanoAndMoralTest {
 				fail("Exception launched removing variable.");
 			}
 		}
+		System.out.println();
 		assertEquals(variablesToEliminate.size(), eliminatedVariables.size());
 		assertNull(variable);
 	}
 
+	/**
+	 * @param probNetName
+	 * @return
+	 * @throws ParserException
+	 */
+	private ProbNet readProbNet(String probNetName) throws ParserException {
+		URL url = this.getClass().getClassLoader().getResource(probNetName);
+		String fileNameWithPath = url.getFile();
+		return new PGMXReader().loadProbNet(fileNameWithPath).getProbNet();		
+	}
+	
 }

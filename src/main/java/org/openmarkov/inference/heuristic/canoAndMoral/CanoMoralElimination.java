@@ -123,11 +123,14 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/** @return Next <code>Variable</code> to delete. */
 	public Variable getVariableToDelete() {
 		ProbNode toDeleteNode = null;
+		if (nodesToEliminate != null && nodesToEliminate.size() > 0) {
+			toDeleteNode = nodesToEliminate.get(0);
+		}
 		// Heuristic algorithm from Andres Cano and Serafin Moral
 		double H6 = Double.MAX_VALUE, aux; 
 		for (ProbNode node : nodesToEliminate) {
 	        double createdCliqueSize = createdCliqueSize(node);
-	        double sumCliqueSizes = sumCliqueSizes2(node);
+	        double sumCliqueSizes = sumCliqueSizes(node);
 			aux = createdCliqueSize / sumCliqueSizes;
 			if (aux < H6) {
 				H6 = aux;
@@ -248,7 +251,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
 	 *   subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
 	 * @param center. <code>ProbNode</code> */
-	private long sumCliqueSizes2(ProbNode centerProbNode) {
+	private long sumCliqueSizes(ProbNode centerProbNode) {
 		// Initialize
 		long sumCliqueSizes = 0;
 		HashMap<Variable, Set<Variable>> subGraph = getSubGraph(centerProbNode);
@@ -260,17 +263,17 @@ public class CanoMoralElimination extends EliminationHeuristic {
 			HashSet<Variable> clique = expandableCliques.pop();
 			Set<Variable> notInCliqueVariables = new HashSet<Variable>(subGraph.keySet());
 			notInCliqueVariables.removeAll(clique);
-			boolean noMaximalClique = true;
+			boolean maximalClique = true;
 			for (Variable notInCliqueVariable : notInCliqueVariables) {
 				boolean isNeighbor = isNeighbor(notInCliqueVariable, clique, subGraph);
-				noMaximalClique &= !isNeighbor;
+				maximalClique &= !isNeighbor;
 				if (isNeighbor) {
 					HashSet<Variable> newClique = new HashSet<Variable>(clique);
 					newClique.add(notInCliqueVariable);
 					expandableCliques = addExpandableClique(expandableCliques, newClique);
 				}
 			}
-			if (!noMaximalClique) {
+			if (maximalClique) {
 				maximalCliques.add(clique);
 			}
 		}
