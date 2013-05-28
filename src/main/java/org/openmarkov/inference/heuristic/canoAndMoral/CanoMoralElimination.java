@@ -51,8 +51,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
     // Constructor
 	/** @param probNet <code>ProbNet</code>.
 	 * @param setsOfVariablesToEliminate <code>ArrayList</code> of 
-	 *  <code>Variable</code> 
-	 * @throws NotEnoughMemoryException */
+	 *  <code>Variable</code>  */
 	public CanoMoralElimination(ProbNet probNet, 
 			List<List<Variable>> setsOfVariablesToEliminate) {
 		super(probNet, setsOfVariablesToEliminate);
@@ -70,8 +69,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	
 	// Methods
 	/** Applies the algorithm
-	 * @return A triangulated undirected graph. <code>Graph</code>. 
-	 * @throws NotEnoughMemoryException */
+	 * @return A triangulated undirected graph. <code>Graph</code>.  */
 	public Graph getTriangulatedGraph() {
 		List<ProbNode> deletionSequence = getDeletionSequence();
 		triangulate(deletionSequence);
@@ -180,8 +178,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
     	}		
 	}
 
-	/** @return An ordered list of nodes in an <code>ArrayList</code> 
-	 * @throws NotEnoughMemoryException */
+	/** @return An ordered list of nodes in an <code>ArrayList</code>  */
 	private List<ProbNode> getDeletionSequence() {
 	    List<ProbNode> nodesUndirected = markovNet.getProbNodes();
 	    int numNodes = nodesUndirected.size();
