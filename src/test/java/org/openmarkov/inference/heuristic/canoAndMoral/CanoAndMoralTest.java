@@ -23,12 +23,18 @@ import org.junit.Test;
 import org.openmarkov.core.action.PNEdit;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
+import org.openmarkov.core.inference.InferenceAlgorithm;
+import org.openmarkov.core.inference.InferenceAlgorithmTests;
+import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
+import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.inference.variableElimination.VariableElimination;
 import org.openmarkov.io.probmodel.PGMXReader;
 
-public class CanoAndMoralTest {
+public class CanoAndMoralTest extends InferenceAlgorithmTests{
 
 	private String testFile1 = "asia.pgmx";
 	
@@ -37,7 +43,7 @@ public class CanoAndMoralTest {
 	private String testFile3 = "evaluationTest2.pgmx";
 	
 	@Test
-	public void testCanoYMoral() throws ParserException {
+	public void testCanoAndMoral() throws ParserException {
 		ProbNet probNet;
 
 		probNet = readProbNet(testFile1);
@@ -99,6 +105,20 @@ public class CanoAndMoralTest {
 		URL url = this.getClass().getClassLoader().getResource(probNetName);
 		String fileNameWithPath = url.getFile();
 		return new PGMXReader().loadProbNet(fileNameWithPath).getProbNet();		
+	}
+
+	@Override
+	public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet)
+			throws NotEvaluableNetworkException {
+		InferenceAlgorithm inferenceAlgorithm = new VariableElimination(probNet);
+		inferenceAlgorithm.setHeuristicFactory(new HeuristicFactory() {
+			
+			@Override
+			public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
+				return new CanoMoralElimination(probNet, variables);
+			}
+		});
+		return inferenceAlgorithm;
 	}
 	
 }
