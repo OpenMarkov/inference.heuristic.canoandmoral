@@ -216,7 +216,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/** Calculates the heuristic metric <i>S(i)</i>: size of the clique created
 	 *   by deleting the <i>i</i> node
 	 * @return The heuristic metric <i>S(i)</i>. <code>long</code>.
-	 * @param toDeleteNode. <code>ProbNode</code> */
+	 * @param toDeleteNode. <code>Node</code> */
 	private long createdCliqueSize(Node toDeleteNode) {
 		List<Node> neighbors = toDeleteNode.getNeighbors();
 		return cliqueSize(neighbors);
@@ -243,13 +243,13 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	
 	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
 	 *   subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
-	 * @param center. <code>ProbNode</code> */
-	private long sumCliqueSizes(Node centerProbNode) {
+	 * @param center. <code>Node</code> */
+	private long sumCliqueSizes(Node centerNode) {
 		// Initialize
 		long sumCliqueSizes = 0;
-		HashMap<Variable, Set<Variable>> subGraph = getSubGraph(centerProbNode);
+		HashMap<Variable, Set<Variable>> subGraph = getSubGraph(centerNode);
 		Stack<HashSet<Variable>> expandableCliques = 
-				getInitialExpandableCliques(centerProbNode.getVariable(), subGraph);
+				getInitialExpandableCliques(centerNode.getVariable(), subGraph);
 		HashSet<HashSet<Variable>> maximalCliques = new HashSet<HashSet<Variable>>(); 
 		
 		while (!expandableCliques.isEmpty()) {
@@ -309,7 +309,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 
 	/** Create a structure that contains the neighborgs of each variable in a subgraph.
-	 * @param centerProbNode. <code>ProbNode</code>
+	 * @param centerNode. <code>Node</code>
 	 * @return <code>HashMap</code> with key = <code>Variable</code> 
 	 *  of <code>Set</code> of <code>Variable</code> */
 	private HashMap<Variable, Set<Variable>> getSubGraph(Node centerNode) {
