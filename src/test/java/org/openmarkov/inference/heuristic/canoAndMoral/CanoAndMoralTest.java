@@ -26,7 +26,7 @@ import org.openmarkov.core.action.RemoveNodeEdit;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
-import org.openmarkov.core.inference.InferenceAlgorithmTests;
+import org.openmarkov.core.inference.InferenceAlgorithmBNTest;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.model.network.ProbNet;
@@ -34,9 +34,9 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.inference.variableElimination.VariableElimination;
 import org.openmarkov.io.probmodel.PGMXReader;
 
-public class CanoAndMoralTest extends InferenceAlgorithmTests{
+public class CanoAndMoralTest extends InferenceAlgorithmBNTest{
 
-	private String testFile1 = "asia.pgmx";
+	private String testFile1 = "asia-no-conexa.pgmx";
 	
 	private String testFile2 = "optifox-tuning_v006f(PG).pgmx";
 	
