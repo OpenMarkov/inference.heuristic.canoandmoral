@@ -8,117 +8,114 @@
 */
 package org.openmarkov.inference.heuristic.canoAndMoral;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
+import static org.junit.Assert.assertTrue;
 
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Arrays;
 import java.util.List;
 
+import org.junit.Before;
 import org.junit.Test;
-import org.openmarkov.core.action.PNEdit;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
-import org.openmarkov.core.inference.InferenceAlgorithm;
-import org.openmarkov.core.inference.InferenceAlgorithmBNTest;
+import org.openmarkov.core.exception.WrongGraphStructureException;
+import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.inference.heuristic.HeuristicFactory;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.inference.variableElimination.VariableElimination;
-import org.openmarkov.io.probmodel.PGMXReader;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 
-public class CanoAndMoralTest extends InferenceAlgorithmBNTest{
+public class CanoAndMoralTest {
 
-	private String testFile1 = "asia-no-conexa.pgmx";
+	private CanoMoralElimination canoAndMoral = null;
+	private ProbNet probNet = null; 
 	
-	private String testFile2 = "optifox-tuning_v006f(PG).pgmx";
-	
-	private String testFile3 = "evaluationTest2.pgmx";
+	@Before
+	public void setUp() throws Exception {
+		probNet = buildDI_test_CanoAndMoral_1_java();
+		PartialOrder partialOrder = new PartialOrder(probNet);
+		List<List<Variable>> setsOfVariablesToEliminate = partialOrder.getOrder();
+		canoAndMoral = new CanoMoralElimination(probNet,  setsOfVariablesToEliminate);
+	}
 	
 	@Test
-	public void testCanoAndMoral() throws ParserException {
-		ProbNet probNet;
-
-		probNet = readProbNet(testFile1);
-		testProbNet(probNet);
-		
-		probNet = readProbNet(testFile2);
-		testProbNet(probNet);
-		
-		probNet = readProbNet(testFile3);
-		testProbNet(probNet);
+	public void testCanoAndMoral() throws ParserException, WrongGraphStructureException {
+		Variable variable = removeNextVariable(canoAndMoral);
+		assertTrue(variable.getName().contentEquals("A"));
+		variable = removeNextVariable(canoAndMoral);
+		assertTrue(variable.getName().contentEquals("D1"));
+		variable = removeNextVariable(canoAndMoral);
+		assertTrue(variable.getName().contentEquals("C"));
+		variable = removeNextVariable(canoAndMoral);
+		assertTrue(variable.getName().contentEquals("D"));
+		variable = removeNextVariable(canoAndMoral);
+		assertTrue(variable.getName().contentEquals("B"));
 	}
 	
 	/**
-	 * @param probNet
-	 * @throws ParserException
+	 * @param heuristic
+	 * @return variable removed
 	 */
-	private void testProbNet(ProbNet probNet) throws ParserException {
-		assertNotNull(probNet);
+	private Variable removeNextVariable(EliminationHeuristic heuristic) {
+		Variable variable = heuristic.getVariableToDelete();
+		RemoveNodeEdit removeEdit = new RemoveNodeEdit(probNet, probNet.getNode(variable));
+		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
+		return variable;
+	}
+	
+	private static ProbNet buildDI_test_CanoAndMoral_1_java () {
+		  ProbNet probNet = new ProbNet(InfluenceDiagramType.getUniqueInstance());
+		  // Variables
+		  Variable varA = new Variable("A", "ausente", "presente");
+		  Variable varB = new Variable("B", "ausente", "presente");
+		  Variable varD = new Variable("D", "no", "sí");
+		  Variable varU = new Variable("U");
+		  Variable varC = new Variable("C", "ausente", "presente");
+		  Variable varD1 = new Variable("D1", "no", "sí");
+		  Variable varU1 = new Variable("U1");
 
-		// Variables to eliminate = all the variables
-		List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-		List<List<Variable>> setsOfVariablesToEliminate = new ArrayList<>(1);
-		setsOfVariablesToEliminate.add(variablesToEliminate);
-		CanoMoralElimination heuristic = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
-		
-		HashSet<Variable> eliminatedVariables = new HashSet<Variable>();
-		
-		// Ask the heuristic for the variables. All of them must be removed and only once.
-		Variable variable;
-		while ((variable = heuristic.getVariableToDelete()) != null) {
-			System.out.print(variable + ", ");
-		    assertNotNull(variable);
-			assertFalse(eliminatedVariables.contains(variable));
-			eliminatedVariables.add (variable);
-			PNEdit edit = new RemoveNodeEdit(probNet, variable);
-			PNUndoableEditEvent event = new PNUndoableEditEvent(this, edit, probNet);
-			try {
-				heuristic.undoableEditWillHappen(event);
-			} catch (Exception e) {
-				fail("Exception launched announcing event.");
-			}
-			try {
-				heuristic.undoableEditHappened(event);
-			} catch (Exception e) {
-				fail("Exception launched removing variable.");
-			}
+		  // Nodes
+		  Node nodeA= probNet.addNode(varA, NodeType.CHANCE);
+		  Node nodeB= probNet.addNode(varB, NodeType.CHANCE);
+		  Node nodeD= probNet.addNode(varD, NodeType.DECISION);
+		  Node nodeU= probNet.addNode(varU, NodeType.UTILITY);
+		  Node nodeC= probNet.addNode(varC, NodeType.CHANCE);
+		  Node nodeD1= probNet.addNode(varD1, NodeType.DECISION);
+		  Node nodeU1= probNet.addNode(varU1, NodeType.UTILITY);
+
+		  // Links
+		  probNet.makeLinksExplicit(false);
+		  probNet.addLink(nodeA, nodeB, true);
+		  probNet.addLink(nodeA, nodeU, true);
+		  probNet.addLink(nodeB, nodeD, true);
+		  probNet.addLink(nodeD, nodeC, true);
+		  probNet.addLink(nodeD, nodeU, true);
+		  probNet.addLink(nodeC, nodeD1, true);
+		  probNet.addLink(nodeD1, nodeU1, true);
+
+		  // Potentials
+		  UniformPotential potA = new UniformPotential(Arrays.asList(varA), PotentialRole.CONDITIONAL_PROBABILITY);
+		  nodeA.setPotential(potA);
+
+		  UniformPotential potB = new UniformPotential(Arrays.asList(varB, varA), PotentialRole.CONDITIONAL_PROBABILITY);
+		  nodeB.setPotential(potB);
+
+		  UniformPotential potU = new UniformPotential(varU,Arrays.asList(varD, varA));
+		  nodeU.setPotential(potU);
+
+		  UniformPotential potC = new UniformPotential(Arrays.asList(varC, varD), PotentialRole.CONDITIONAL_PROBABILITY);
+		  nodeC.setPotential(potC);
+
+		  UniformPotential potU1 = new UniformPotential(varU1,Arrays.asList(varD1));
+		  nodeU1.setPotential(potU1);
+
+		  // Link restrictions and revealing states
+		  // Always observed nodes
+
+		 return probNet;
 		}
-		System.out.println();
-		assertEquals(variablesToEliminate.size(), eliminatedVariables.size());
-		assertNull(variable);
-	}
-
-	/**
-	 * @param probNetName
-	 * @return
-	 * @throws ParserException
-	 */
-	private ProbNet readProbNet(String probNetName) throws ParserException {
-		URL url = this.getClass().getClassLoader().getResource(probNetName);
-		String fileNameWithPath = url.getFile();
-		return new PGMXReader().loadProbNet(fileNameWithPath).getProbNet();		
-	}
-
-	@Override
-	public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet)
-			throws NotEvaluableNetworkException {
-		InferenceAlgorithm inferenceAlgorithm = new VariableElimination(probNet);
-		inferenceAlgorithm.setHeuristicFactory(new HeuristicFactory() {
-			
-			@Override
-			public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
-				return new CanoMoralElimination(probNet, variables);
-			}
-		});
-		return inferenceAlgorithm;
-	}
-	
 }

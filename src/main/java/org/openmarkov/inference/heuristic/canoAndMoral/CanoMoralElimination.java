@@ -9,7 +9,6 @@
 
 package org.openmarkov.inference.heuristic.canoAndMoral;
 
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -32,7 +31,7 @@ import org.openmarkov.core.model.network.Variable;
 /** Implements the heuristic triangulation algorithm defined by <cite>Andres 
  *  Cano and Serafin Moral</cite> in <cite>Heuristic Algorithms for the 
  *  Triangulation of Graphs</cite>
- * @author manuel
+ * @author manuel arias
  * @author fjdiez
  * @version 1.0
  * @since OpenMarkov 1.0 */
@@ -66,14 +65,34 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 	
 	// Methods
-	/** Applies the algorithm
-	 * @return A triangulated undirected graph. <code>Graph</code>.  */
-	public ProbNet getTriangulatedGraph() {
-		List<Node> deletionSequence = getDeletionSequence();
-		triangulate(deletionSequence);
-		return markovNet;
+	@Override
+	/** @return Next <code>Variable</code> to delete. */
+	public Variable getVariableToDelete() {
+		List<Variable> lastNotEmptySetOfVariables = getLastNonEmptySetOfVariables();
+		Node toDeleteNode = null;
+		// Heuristic algorithm from Andres Cano and Serafin Moral
+		double H6 = Double.MAX_VALUE, aux; 
+		for (Variable variable : lastNotEmptySetOfVariables) {
+			Node node = probNet.getNode(variable);
+	        double createdCliqueSize = createdCliqueSize(node);
+	        double sumCliqueSizes = sumCliqueSizes(node);
+			aux = createdCliqueSize / sumCliqueSizes;
+			if (aux < H6 && lastNotEmptySetOfVariables.contains(variable)) {
+				H6 = aux;
+				toDeleteNode = (Node)node;
+			}
+		}
+		return toDeleteNode != null ? toDeleteNode.getVariable() : null;
 	}
-	
+
+	private List<Variable> getLastNonEmptySetOfVariables() {
+		int indexSetsOfVariables = variablesToEliminate.size();
+		while (variablesToEliminate.get(indexSetsOfVariables - 1).isEmpty() && indexSetsOfVariables > 0) {
+			indexSetsOfVariables--;
+		}
+		return variablesToEliminate.get(indexSetsOfVariables - 1);
+	}
+
 	/** It does nothing.
 	 * @param event <code>UndoableEditEvent</code>. */
 	public void undoableEditWillHappen(UndoableEditEvent event) {
@@ -82,7 +101,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/** @param event (<code>UndoableEditEvent</code>) that contains the edit
 	 *   with the <code>variableToDelete</code>. */
 	public void undoableEditHappened(UndoableEditEvent event) {
-		Variable variableToDelete =getEventVariable(event);
+		Variable variableToDelete = getEventVariable(event);
 		if (variableToDelete != null) {
 			Node nodeToDelete = markovNet.getNode(variableToDelete);
 			// Create a clique with the siblings of this node
@@ -92,15 +111,32 @@ public class CanoMoralElimination extends EliminationHeuristic {
 			// Eliminate the node and its links
 			markovNet.removeNode(nodeToDelete);
 			nodesToEliminate.remove(nodeToDelete);
+			List<Variable> variables = getLastNonEmptySetOfVariables();
+			variables.remove(variableToDelete);
 		}
 	}
 
+	public void undoEditHappened(UndoableEditEvent event) {
+	}
+	
+	public String toString() {
+		return nodesToEliminate.toString();
+	}
+	
+	/** Applies the algorithm
+	 * @return A triangulated undirected graph. <code>Graph</code>. 
+	 */
+	private ProbNet getTriangulatedGraph() {
+		List<Node> deletionSequence = getDeletionSequence();
+		triangulate(deletionSequence);
+		return markovNet;
+	}
+	
     /**
      * Triangulate the graph given the deletion sequence
      * @param deletionSequence <code>ArrayList</code> of <code>Node</code>s.
      */
-    public void triangulate (List<Node> deletionSequence)
-    {
+    private void triangulate (List<Node> deletionSequence) {
         // Creates an array of booleans for each node in the deletion sequence
         List<Node> nodeList = markovNet.getNodes ();
         int nodeListSize = nodeList.size ();
@@ -114,30 +150,6 @@ public class CanoMoralElimination extends EliminationHeuristic {
         }
     }
 	
-	@Override
-	/** @return Next <code>Variable</code> to delete. */
-	public Variable getVariableToDelete() {
-		Node toDeleteNode = null;
-		if (nodesToEliminate != null && nodesToEliminate.size() > 0) {
-			toDeleteNode = nodesToEliminate.get(0);
-		}
-		// Heuristic algorithm from Andres Cano and Serafin Moral
-		double H6 = Double.MAX_VALUE, aux; 
-		for (Node node : nodesToEliminate) {
-	        double createdCliqueSize = createdCliqueSize(node);
-	        double sumCliqueSizes = sumCliqueSizes(node);
-			aux = createdCliqueSize / sumCliqueSizes;
-			if (aux < H6) {
-				H6 = aux;
-				toDeleteNode = (Node)node;
-			}
-		}
-		if (toDeleteNode != null) {
-			return toDeleteNode.getVariable();
-		}
-		else return null;
-	}
-
 	/** Collect the neighbors nodes of a node that belogns to the deletion 
 	 *  sequence excluding the nodes of the eliminated array. 
      * @param eliminated (<code>HashMap</code> with key = <code>Integer</code>
@@ -145,7 +157,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * @param nodeToDelete <code>Node</code>.
      * @return Not deleted neighbors (an <code>ArrayList</code> of 
      *  <code>node</code>s) */
-	public List<Node> collectNeighbors(HashMap<Integer, Node> eliminated, 
+	private List<Node> collectNeighbors(HashMap<Integer, Node> eliminated, 
 		    Node nodeToDelete) {
     	List<Node> neighbors = nodeToDelete.getNeighbors();
     	eliminated.put(nodeToDelete.hashCode(), nodeToDelete);//Delete this node
@@ -161,7 +173,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/** Creates undirected links between each pair of nodes in the collection 
 	 *  received if them does not exists.
 	 * @param nodes <code>Collection</code> of <code>? extends Node</code>s. */
-	public void createClique(Collection<? extends Node> nodes) {
+	private void createClique(Collection<? extends Node> nodes) {
     	for (Node node1 : nodes) {
         	for (Node node2 : nodes) {
         		if ((node1 != node2) && (!node1.isSibling(node2))) {
@@ -175,7 +187,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
     	}		
 	}
 
-	/** @return An ordered list of nodes in an <code>ArrayList</code>  */
+	/** @return An ordered list of nodes in an <code>ArrayList</code> */
 	private List<Node> getDeletionSequence() {
 	    List<Node> nodesUndirected = markovNet.getNodes();
 	    int numNodes = nodesUndirected.size();
@@ -226,19 +238,12 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * of <code>Node</code>s.
 	 * @return A <code>long</code> integer. Clique size = the product of the 
 	 * cardinalities of the variables stored in the nodes. */
-	public static long cliqueSize(Collection<Node> nodes) {
+	private static long cliqueSize(Collection<Node> nodes) {
 		int result = 1;
 		for (Node node : nodes) {
 			result *= node.getVariable().getNumStates();
 		}
 		return result;
-	}
-	
-	public void undoEditHappened(UndoableEditEvent event) {
-	}
-	
-	public String toString() {
-		return nodesToEliminate.toString();
 	}
 	
 	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
@@ -318,11 +323,9 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		HashMap<Variable, Set<Variable>> subGraph = new HashMap<Variable, Set<Variable>>();
 		for (Node subGraphNode : subGraphNodes) {
 			// A intersection B = B - (B - A)
-			HashSet<Node> neighborsMinusSubGraphNeighbors = 
-					new HashSet<Node>(subGraphNode.getNeighbors());
+			HashSet<Node> neighborsMinusSubGraphNeighbors =	new HashSet<Node>(subGraphNode.getNeighbors());
 			neighborsMinusSubGraphNeighbors.removeAll(subGraphNodes);
-			HashSet<Node> intersectionNeighborsNodes = 
-					new HashSet<Node>(subGraphNode.getNeighbors());
+			HashSet<Node> intersectionNeighborsNodes = new HashSet<Node>(subGraphNode.getNeighbors());
 			intersectionNeighborsNodes.removeAll(neighborsMinusSubGraphNeighbors);
 			// Get variables from intersection
 			HashSet<Variable> intersectionVariableNeighbors = new HashSet<Variable>();
@@ -335,17 +338,17 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		return subGraph;
 	}
 
-	/** Each initial expandable clique have two variables: the center variable and each neighbor of that variable.
+	/** Each initial expandable clique have two variables: the center variable and a neighbor of that variable.
 	 * @param variable. <code>Variable</code>
 	 * @param subGraph
 	 * @return A collection (Stack) of cliques (Sets). <code>Stack<code> of <code>HashSet</code> of <code>Variable</code> */
-	private Stack<HashSet<Variable>> getInitialExpandableCliques(Variable variable,
+	private Stack<HashSet<Variable>> getInitialExpandableCliques(Variable subGraphCenterVariable,
 			HashMap<Variable, Set<Variable>> subGraph) {
 		Stack<HashSet<Variable>> expandableCliques = new Stack<HashSet<Variable>>();
-		Set<Variable> neighborsCenter = subGraph.get(variable);
-		for (Variable neighborVariable : neighborsCenter) {
+		Set<Variable> neighborsOfCenterVariable = subGraph.get(subGraphCenterVariable);
+		for (Variable neighborVariable : neighborsOfCenterVariable) {
 			HashSet<Variable> expandableClique = new HashSet<Variable>();
-			expandableClique.add(variable);
+			expandableClique.add(subGraphCenterVariable);
 			expandableClique.add(neighborVariable);
 			expandableCliques.add(expandableClique);
 		}
