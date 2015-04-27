@@ -8,6 +8,7 @@
 */
 package org.openmarkov.inference.heuristic.canoAndMoral;
 
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -45,14 +46,19 @@ public class CanoAndMoralTest {
 	@Test
 	public void testCanoAndMoral() throws ParserException, WrongGraphStructureException {
 		Variable variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
 		assertTrue(variable.getName().contentEquals("A"));
 		variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
 		assertTrue(variable.getName().contentEquals("D1"));
 		variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
 		assertTrue(variable.getName().contentEquals("C"));
 		variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
 		assertTrue(variable.getName().contentEquals("D"));
 		variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
 		assertTrue(variable.getName().contentEquals("B"));
 	}
 	

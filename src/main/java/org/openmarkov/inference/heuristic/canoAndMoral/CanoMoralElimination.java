@@ -58,28 +58,20 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		Set<Node> setOfNodes = getLastNonEmptySetOfNodes();
 		Node toDeleteNode = null;
 		// Heuristic algorithm from Andres Cano and Serafin Moral
-		double H6 = Double.MAX_VALUE, aux; 
+		double H6 = Double.MAX_VALUE; 
 		for (Node node : setOfNodes) {
 	        double createdCliqueSize = createdCliqueSize(node);
 	        double sumCliqueSizes = sumCliqueSizes(node);
-			aux = createdCliqueSize / sumCliqueSizes;
-			if (aux < H6 && setOfNodes.contains(node)) {
-				H6 = aux;
+	        double auxH6 = sumCliqueSizes != 0 ? 
+	        		createdCliqueSize / sumCliqueSizes 	
+	        		: 
+	        		createdCliqueSize > 0 ? Double.MAX_VALUE : 1.0; 
+			if (auxH6 <= H6 && setOfNodes.contains(node)) {
+				H6 = auxH6;
 				toDeleteNode = node;
 			}
 		}
 		return toDeleteNode != null ? toDeleteNode.getVariable() : null;
-	}
-
-	/**
-	 * @return Set of Nodes to explore
-	 */
-	private Set<Node> getLastNonEmptySetOfNodes() {
-		int indexSetsOfNodes = listOfSetsOfNodes.size();
-		while (listOfSetsOfNodes.get(indexSetsOfNodes - 1).isEmpty() && indexSetsOfNodes > 0) {
-			indexSetsOfNodes--;
-		}
-		return listOfSetsOfNodes.get(indexSetsOfNodes - 1);
 	}
 
 	/** Calculates the heuristic metric <i>S(i)</i>: size of the clique created
@@ -100,15 +92,14 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * @return Maximum clique that contains <code>seed</code>. <code>Set</code> of <code>Node</code>
 	 */
 	private Set<Node> getMaxClique(Set<Node> seed, Set<Node> allNodes) {
-
 		// 1. Get seed neighbors 
 		Set<Node> neighbors = new HashSet<Node>();
 		for (Node node : seed) {
 			neighbors.addAll(node.getNeighbors());
 		}
 		
-		// 2. Remove nodes outside allNodes
-		Set<Node> toDelete = new HashSet<Node>();
+		// 2. Remove nodes outside allNodes and nodes in seed
+		Set<Node> toDelete = new HashSet<Node>(seed);
 		for (Node node : neighbors) {
 			if (!allNodes.contains(node)) {
 				toDelete.add(node);
@@ -205,6 +196,17 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		return nodesToEliminate.toString();
 	}
 	
+	/**
+	 * @return Set of Nodes to explore
+	 */
+	private Set<Node> getLastNonEmptySetOfNodes() {
+		int indexSetsOfNodes = listOfSetsOfNodes.size();
+		while (listOfSetsOfNodes.get(indexSetsOfNodes - 1).isEmpty() && indexSetsOfNodes > 0) {
+			indexSetsOfNodes--;
+		}
+		return listOfSetsOfNodes.get(indexSetsOfNodes - 1);
+	}
+
 	/** @param event (<code>UndoableEditEvent</code>) that contains the edit
 	 *   with the <code>variableToDelete</code>. */
 	public void undoableEditHappened(UndoableEditEvent event) {
@@ -217,6 +219,11 @@ public class CanoMoralElimination extends EliminationHeuristic {
 			createClique(neighbors);
 
 			graph.removeNode(nodeToDelete); // Eliminate the node and its links
+			for (Set<Node> set : listOfSetsOfNodes) {
+				if (set.contains(nodeToDelete)) {
+					set.remove(nodeToDelete);
+				}
+			}
 		}
 	}
 
