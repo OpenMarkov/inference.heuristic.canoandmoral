@@ -52,6 +52,17 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 
 	// Methods
+	/**
+	 * @return Set of Nodes to explore
+	 */
+	private Set<Node> getLastNonEmptySetOfNodes() {
+		int indexSetsOfNodes = listOfSetsOfNodes.size() - 1;
+		while (indexSetsOfNodes >= 0 && listOfSetsOfNodes.get(indexSetsOfNodes).isEmpty()) {
+			indexSetsOfNodes--;
+		}
+		return indexSetsOfNodes >=0 ? listOfSetsOfNodes.get(indexSetsOfNodes) :  null;
+	}
+
 	@Override
 	/** @return Next <code>Variable</code> to delete. */
 	public Variable getVariableToDelete() {
@@ -59,16 +70,18 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		Node toDeleteNode = null;
 		// Heuristic algorithm from Andres Cano and Serafin Moral
 		double H6 = Double.MAX_VALUE; 
-		for (Node node : setOfNodes) {
-	        double createdCliqueSize = createdCliqueSize(node);
-	        double sumCliqueSizes = sumCliqueSizes(node);
-	        double auxH6 = sumCliqueSizes != 0 ? 
-	        		createdCliqueSize / sumCliqueSizes 	
-	        		: 
-	        		createdCliqueSize > 0 ? Double.MAX_VALUE : 1.0; 
-			if (auxH6 <= H6 && setOfNodes.contains(node)) {
-				H6 = auxH6;
-				toDeleteNode = node;
+		if (setOfNodes != null) {
+			for (Node node : setOfNodes) {
+				double createdCliqueSize = createdCliqueSize(node);
+				double sumCliqueSizes = sumCliqueSizes(node);
+				double auxH6 = sumCliqueSizes != 0 ? 
+						createdCliqueSize / sumCliqueSizes 	
+						: 
+							createdCliqueSize > 0 ? Double.MAX_VALUE : 1.0; 
+							if (auxH6 <= H6 && setOfNodes.contains(node)) {
+								H6 = auxH6;
+								toDeleteNode = node;
+							}
 			}
 		}
 		return toDeleteNode != null ? toDeleteNode.getVariable() : null;
@@ -196,17 +209,6 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		return nodesToEliminate.toString();
 	}
 	
-	/**
-	 * @return Set of Nodes to explore
-	 */
-	private Set<Node> getLastNonEmptySetOfNodes() {
-		int indexSetsOfNodes = listOfSetsOfNodes.size();
-		while (listOfSetsOfNodes.get(indexSetsOfNodes - 1).isEmpty() && indexSetsOfNodes > 0) {
-			indexSetsOfNodes--;
-		}
-		return listOfSetsOfNodes.get(indexSetsOfNodes - 1);
-	}
-
 	/** @param event (<code>UndoableEditEvent</code>) that contains the edit
 	 *   with the <code>variableToDelete</code>. */
 	public void undoableEditHappened(UndoableEditEvent event) {
