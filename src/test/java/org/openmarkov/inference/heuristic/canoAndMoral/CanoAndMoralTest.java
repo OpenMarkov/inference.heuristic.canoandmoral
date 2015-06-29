@@ -20,7 +20,7 @@ import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.WrongGraphStructureException;
-import org.openmarkov.core.inference.PartialOrder;
+import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -38,8 +38,7 @@ public class CanoAndMoralTest {
 	@Before
 	public void setUp() throws Exception {
 		probNet = buildDI_test_CanoAndMoral_1_java();
-		PartialOrder partialOrder = new PartialOrder(probNet);
-		List<List<Variable>> setsOfVariablesToEliminate = partialOrder.getOrder();
+		List<List<Variable>> setsOfVariablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
 		canoAndMoral = new CanoMoralElimination(probNet,  setsOfVariablesToEliminate);
 	}
 	
