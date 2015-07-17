@@ -78,10 +78,10 @@ public class CanoMoralElimination extends EliminationHeuristic {
 						createdCliqueSize / sumCliqueSizes 	
 						: 
 							createdCliqueSize > 0 ? Double.MAX_VALUE : 1.0; 
-							if (auxH6 <= H6 && setOfNodes.contains(node)) {
-								H6 = auxH6;
-								toDeleteNode = node;
-							}
+				if (auxH6 <= H6 && setOfNodes.contains(node)) {
+					H6 = auxH6;
+					toDeleteNode = node;
+				}
 			}
 		}
 		return toDeleteNode != null ? toDeleteNode.getVariable() : null;
