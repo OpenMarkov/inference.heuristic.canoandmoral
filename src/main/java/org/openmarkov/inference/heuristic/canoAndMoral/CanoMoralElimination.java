@@ -42,7 +42,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		super(probNet, variablesToEliminate);
 		graph = probNet.copy();
 		listOfSetsOfNodes = new ArrayList<Set<Node>>(); 
-		for (List<Variable> listOfVariables : variablesToEliminate) {
+		for (Collection<Variable> listOfVariables : variablesToEliminate) {
 			Set<Node> nodes = new HashSet<Node>();
 			listOfSetsOfNodes.add(nodes);
 			for (Variable variable : listOfVariables) {
