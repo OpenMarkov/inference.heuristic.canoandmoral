@@ -90,7 +90,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/** Calculates the heuristic metric <i>S(i)</i>: size of the clique created
 	 *   by deleting the <i>i</i> node
 	 * @return The heuristic metric <i>S(i)</i>. <code>long</code>.
-	 * @param toDeleteNode. <code>Node</code> */
+	 * @param toDeleteNode <code>Node</code> */
 	private long createdCliqueSize(Node toDeleteNode) {
 		Set<Node> neighbors = new HashSet<Node>(toDeleteNode.getNeighbors());
 		HashSet<Node> allNodes = new HashSet<Node>(graph.getNodes());
@@ -99,9 +99,9 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 	
 	/**
-	 * @param seed. Set of nodes that must be expanded to find the maximum clique 
+	 * @param seed Set of nodes that must be expanded to find the maximum clique
 	 *              that contains the seed. <code>Set</code> of <code>Node</code>
-	 * @param allNodes. Set of nodes among which maximum clique will be searched. <code>Set</code> of <code>Node</code>
+	 * @param allNodes Set of nodes among which maximum clique will be searched. <code>Set</code> of <code>Node</code>
 	 * @return Maximum clique that contains <code>seed</code>. <code>Set</code> of <code>Node</code>
 	 */
 	private Set<Node> getMaxClique(Set<Node> seed, Set<Node> allNodes) {
@@ -148,7 +148,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 	
 	/**
-	 * @param clique. <code>Collection</code> of <code>Node</code>
+	 * @param clique <code>Collection</code> of <code>Node</code>
 	 * @return clique size = product of the number of states of each variable. <code>long</code>
 	 */
 	public long getCliqueSize(Collection<Node> clique) {
@@ -166,7 +166,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 
 	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
 	 *   subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
-	 * @param center. <code>Node</code> */
+	 * @param center <code>Node</code> */
 	private long sumCliqueSizes(Node centerNode) {
 		
 		// 1. Initialize. Create a candidate to clique per each neighbor to the received node
@@ -230,7 +230,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 
 	/**
-	 * @param nodes. <code>ArrayList</code> of <code>Node</code>
+	 * @param nodes <code>ArrayList</code> of <code>Node</code>
 	 */
 	private void createClique(List<Node> nodes) {
 		int numSiblings = nodes.size();

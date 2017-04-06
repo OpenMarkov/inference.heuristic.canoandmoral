@@ -110,13 +110,13 @@ public class CanoAndMoralTest {
 		  UniformPotential potB = new UniformPotential(Arrays.asList(varB, varA), PotentialRole.CONDITIONAL_PROBABILITY);
 		  nodeB.setPotential(potB);
 
-		  UniformPotential potU = new UniformPotential(varU,Arrays.asList(varD, varA));
+		  UniformPotential potU = new UniformPotential(Arrays.asList(varU, varD, varA), PotentialRole.UNSPECIFIED);
 		  nodeU.setPotential(potU);
 
 		  UniformPotential potC = new UniformPotential(Arrays.asList(varC, varD), PotentialRole.CONDITIONAL_PROBABILITY);
 		  nodeC.setPotential(potC);
 
-		  UniformPotential potU1 = new UniformPotential(varU1,Arrays.asList(varD1));
+		  UniformPotential potU1 = new UniformPotential(Arrays.asList(varU1, varD1), PotentialRole.UNSPECIFIED);
 		  nodeU1.setPotential(potU1);
 
 		  // Link restrictions and revealing states
