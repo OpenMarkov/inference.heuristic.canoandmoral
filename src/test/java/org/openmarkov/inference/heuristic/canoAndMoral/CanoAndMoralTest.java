@@ -6,13 +6,6 @@
  */
 package org.openmarkov.inference.heuristic.canoAndMoral;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.action.PNUndoableEditEvent;
@@ -29,20 +22,24 @@ import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
 public class CanoAndMoralTest {
 
 	private CanoMoralElimination canoAndMoral = null;
-	private ProbNet probNet = null; 
-	
-	@Before
-	public void setUp() throws Exception {
+	private ProbNet probNet = null;
+
+	@Before public void setUp() throws Exception {
 		probNet = buildDI_test_CanoAndMoral_1_java();
 		List<List<Variable>> setsOfVariablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
-		canoAndMoral = new CanoMoralElimination(probNet,  setsOfVariablesToEliminate);
+		canoAndMoral = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
 	}
-	
-	@Test
-	public void testCanoAndMoral() throws ParserException, WrongGraphStructureException {
+
+	@Test public void testCanoAndMoral() throws ParserException, WrongGraphStructureException {
 		Variable variable = removeNextVariable(canoAndMoral);
 		assertNotNull(variable);
 		assertTrue(variable.getName().contentEquals("A"));
@@ -59,7 +56,7 @@ public class CanoAndMoralTest {
 		assertNotNull(variable);
 		assertTrue(variable.getName().contentEquals("B"));
 	}
-	
+
 	/**
 	 * @param heuristic
 	 * @return variable removed
@@ -70,56 +67,56 @@ public class CanoAndMoralTest {
 		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
 		return variable;
 	}
-	
-	private static ProbNet buildDI_test_CanoAndMoral_1_java () {
-		  ProbNet probNet = new ProbNet(InfluenceDiagramType.getUniqueInstance());
-		  // Variables
-		  Variable varA = new Variable("A", "ausente", "presente");
-		  Variable varB = new Variable("B", "ausente", "presente");
-		  Variable varD = new Variable("D", "no", "sí");
-		  Variable varU = new Variable("U");
-		  Variable varC = new Variable("C", "ausente", "presente");
-		  Variable varD1 = new Variable("D1", "no", "sí");
-		  Variable varU1 = new Variable("U1");
 
-		  // Nodes
-		  Node nodeA= probNet.addNode(varA, NodeType.CHANCE);
-		  Node nodeB= probNet.addNode(varB, NodeType.CHANCE);
-		  Node nodeD= probNet.addNode(varD, NodeType.DECISION);
-		  Node nodeU= probNet.addNode(varU, NodeType.UTILITY);
-		  Node nodeC= probNet.addNode(varC, NodeType.CHANCE);
-		  Node nodeD1= probNet.addNode(varD1, NodeType.DECISION);
-		  Node nodeU1= probNet.addNode(varU1, NodeType.UTILITY);
+	private static ProbNet buildDI_test_CanoAndMoral_1_java() {
+		ProbNet probNet = new ProbNet(InfluenceDiagramType.getUniqueInstance());
+		// Variables
+		Variable varA = new Variable("A", "ausente", "presente");
+		Variable varB = new Variable("B", "ausente", "presente");
+		Variable varD = new Variable("D", "no", "sí");
+		Variable varU = new Variable("U");
+		Variable varC = new Variable("C", "ausente", "presente");
+		Variable varD1 = new Variable("D1", "no", "sí");
+		Variable varU1 = new Variable("U1");
 
-		  // Links
-		  probNet.makeLinksExplicit(false);
-		  probNet.addLink(nodeA, nodeB, true);
-		  probNet.addLink(nodeA, nodeU, true);
-		  probNet.addLink(nodeB, nodeD, true);
-		  probNet.addLink(nodeD, nodeC, true);
-		  probNet.addLink(nodeD, nodeU, true);
-		  probNet.addLink(nodeC, nodeD1, true);
-		  probNet.addLink(nodeD1, nodeU1, true);
+		// Nodes
+		Node nodeA = probNet.addNode(varA, NodeType.CHANCE);
+		Node nodeB = probNet.addNode(varB, NodeType.CHANCE);
+		Node nodeD = probNet.addNode(varD, NodeType.DECISION);
+		Node nodeU = probNet.addNode(varU, NodeType.UTILITY);
+		Node nodeC = probNet.addNode(varC, NodeType.CHANCE);
+		Node nodeD1 = probNet.addNode(varD1, NodeType.DECISION);
+		Node nodeU1 = probNet.addNode(varU1, NodeType.UTILITY);
 
-		  // Potentials
-		  UniformPotential potA = new UniformPotential(Arrays.asList(varA), PotentialRole.CONDITIONAL_PROBABILITY);
-		  nodeA.setPotential(potA);
+		// Links
+		probNet.makeLinksExplicit(false);
+		probNet.addLink(nodeA, nodeB, true);
+		probNet.addLink(nodeA, nodeU, true);
+		probNet.addLink(nodeB, nodeD, true);
+		probNet.addLink(nodeD, nodeC, true);
+		probNet.addLink(nodeD, nodeU, true);
+		probNet.addLink(nodeC, nodeD1, true);
+		probNet.addLink(nodeD1, nodeU1, true);
 
-		  UniformPotential potB = new UniformPotential(Arrays.asList(varB, varA), PotentialRole.CONDITIONAL_PROBABILITY);
-		  nodeB.setPotential(potB);
+		// Potentials
+		UniformPotential potA = new UniformPotential(Arrays.asList(varA), PotentialRole.CONDITIONAL_PROBABILITY);
+		nodeA.setPotential(potA);
 
-		  UniformPotential potU = new UniformPotential(Arrays.asList(varU, varD, varA), PotentialRole.UNSPECIFIED);
-		  nodeU.setPotential(potU);
+		UniformPotential potB = new UniformPotential(Arrays.asList(varB, varA), PotentialRole.CONDITIONAL_PROBABILITY);
+		nodeB.setPotential(potB);
 
-		  UniformPotential potC = new UniformPotential(Arrays.asList(varC, varD), PotentialRole.CONDITIONAL_PROBABILITY);
-		  nodeC.setPotential(potC);
+		UniformPotential potU = new UniformPotential(Arrays.asList(varU, varD, varA), PotentialRole.UNSPECIFIED);
+		nodeU.setPotential(potU);
 
-		  UniformPotential potU1 = new UniformPotential(Arrays.asList(varU1, varD1), PotentialRole.UNSPECIFIED);
-		  nodeU1.setPotential(potU1);
+		UniformPotential potC = new UniformPotential(Arrays.asList(varC, varD), PotentialRole.CONDITIONAL_PROBABILITY);
+		nodeC.setPotential(potC);
 
-		  // Link restrictions and revealing states
-		  // Always observed nodes
+		UniformPotential potU1 = new UniformPotential(Arrays.asList(varU1, varD1), PotentialRole.UNSPECIFIED);
+		nodeU1.setPotential(potU1);
 
-		 return probNet;
-		}
+		// Link restrictions and revealing states
+		// Always observed nodes
+
+		return probNet;
+	}
 }
