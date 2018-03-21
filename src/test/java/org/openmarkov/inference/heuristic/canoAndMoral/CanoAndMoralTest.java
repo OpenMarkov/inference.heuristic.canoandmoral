@@ -33,41 +33,6 @@ public class CanoAndMoralTest {
 	private CanoMoralElimination canoAndMoral = null;
 	private ProbNet probNet = null;
 
-	@Before public void setUp() throws Exception {
-		probNet = buildDI_test_CanoAndMoral_1_java();
-		List<List<Variable>> setsOfVariablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
-		canoAndMoral = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
-	}
-
-	@Test public void testCanoAndMoral() throws ParserException, WrongGraphStructureException {
-		Variable variable = removeNextVariable(canoAndMoral);
-		assertNotNull(variable);
-		assertTrue(variable.getName().contentEquals("A"));
-		variable = removeNextVariable(canoAndMoral);
-		assertNotNull(variable);
-		assertTrue(variable.getName().contentEquals("D1"));
-		variable = removeNextVariable(canoAndMoral);
-		assertNotNull(variable);
-		assertTrue(variable.getName().contentEquals("C"));
-		variable = removeNextVariable(canoAndMoral);
-		assertNotNull(variable);
-		assertTrue(variable.getName().contentEquals("D"));
-		variable = removeNextVariable(canoAndMoral);
-		assertNotNull(variable);
-		assertTrue(variable.getName().contentEquals("B"));
-	}
-
-	/**
-	 * @param heuristic
-	 * @return variable removed
-	 */
-	private Variable removeNextVariable(EliminationHeuristic heuristic) {
-		Variable variable = heuristic.getVariableToDelete();
-		RemoveNodeEdit removeEdit = new RemoveNodeEdit(probNet, probNet.getNode(variable));
-		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
-		return variable;
-	}
-
 	private static ProbNet buildDI_test_CanoAndMoral_1_java() {
 		ProbNet probNet = new ProbNet(InfluenceDiagramType.getUniqueInstance());
 		// Variables
@@ -118,5 +83,40 @@ public class CanoAndMoralTest {
 		// Always observed nodes
 
 		return probNet;
+	}
+
+	@Before public void setUp() throws Exception {
+		probNet = buildDI_test_CanoAndMoral_1_java();
+		List<List<Variable>> setsOfVariablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
+		canoAndMoral = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
+	}
+
+	@Test public void testCanoAndMoral() throws ParserException, WrongGraphStructureException {
+		Variable variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
+		assertTrue(variable.getName().contentEquals("A"));
+		variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
+		assertTrue(variable.getName().contentEquals("D1"));
+		variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
+		assertTrue(variable.getName().contentEquals("C"));
+		variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
+		assertTrue(variable.getName().contentEquals("D"));
+		variable = removeNextVariable(canoAndMoral);
+		assertNotNull(variable);
+		assertTrue(variable.getName().contentEquals("B"));
+	}
+
+	/**
+	 * @param heuristic
+	 * @return variable removed
+	 */
+	private Variable removeNextVariable(EliminationHeuristic heuristic) {
+		Variable variable = heuristic.getVariableToDelete();
+		RemoveNodeEdit removeEdit = new RemoveNodeEdit(probNet, probNet.getNode(variable));
+		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
+		return variable;
 	}
 }
