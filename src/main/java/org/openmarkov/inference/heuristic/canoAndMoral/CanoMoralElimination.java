@@ -164,7 +164,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 
 	/** Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the 
 	 *   subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
-	 * @param center <code>Node</code> */
+	 * @param centerNode <code>Node</code> */
 	private long sumCliqueSizes(Node centerNode) {
 		
 		// 1. Initialize. Create a candidate to clique per each neighbor to the received node
