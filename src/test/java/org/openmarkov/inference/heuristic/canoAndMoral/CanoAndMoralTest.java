@@ -6,8 +6,8 @@
  */
 package org.openmarkov.inference.heuristic.canoAndMoral;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
 import org.openmarkov.core.exception.ParserException;
@@ -22,11 +22,12 @@ import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 public class CanoAndMoralTest {
 
@@ -85,7 +86,7 @@ public class CanoAndMoralTest {
 		return probNet;
 	}
 
-	@Before public void setUp() throws Exception {
+	@BeforeAll public void setUp() throws Exception {
 		probNet = buildDI_test_CanoAndMoral_1_java();
 		List<List<Variable>> setsOfVariablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
 		canoAndMoral = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
