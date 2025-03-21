@@ -7,6 +7,7 @@
 package org.openmarkov.inference.heuristic.canoAndMoral;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
@@ -86,7 +87,7 @@ public class CanoAndMoralTest {
 		return probNet;
 	}
 
-	@BeforeAll public void setUp() throws Exception {
+	@BeforeEach public void setUp() throws Exception {
 		probNet = buildDI_test_CanoAndMoral_1_java();
 		List<List<Variable>> setsOfVariablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
 		canoAndMoral = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
